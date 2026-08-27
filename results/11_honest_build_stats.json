@@ -1,0 +1,67 @@
+{
+  "input_rows": {
+    "train": 5214,
+    "validation": 1143,
+    "test": 2072,
+    "cdst_test": 1629
+  },
+  "collisions_dropped": {
+    "train": 5,
+    "validation": 0,
+    "test": 0,
+    "cdst_test": 8
+  },
+  "near_real_lasa_fixed": {
+    "train": 150,
+    "validation": 0,
+    "test": 0,
+    "cdst_test": 150
+  },
+  "anaphora_resolved": {
+    "train": {
+      "n": 443,
+      "of": 4496,
+      "pct": 9.9
+    },
+    "validation": {
+      "n": 245,
+      "of": 1143,
+      "pct": 21.4
+    },
+    "test": {
+      "n": 473,
+      "of": 2072,
+      "pct": 22.8
+    },
+    "cdst_test": {
+      "n": 3,
+      "of": 1621,
+      "pct": 0.2
+    }
+  },
+  "ambiguous": {
+    "claim_strings": 14,
+    "rows": 1095,
+    "total_rows": 10058,
+    "pct": 10.9
+  },
+  "train_eval_overlap_dropped": 713,
+  "fingerprints": {
+    "train": {
+      "rows": 4496,
+      "sha256": "433fda10c4d64c747d69836ccec399c34fa72c555d703976cbf126061bcd26c1"
+    },
+    "validation": {
+      "rows": 1143,
+      "sha256": "cbef93ac7d51b85d5b878272c7931acb60875329ca353e0abbcf067f12926f69"
+    },
+    "test": {
+      "rows": 2072,
+      "sha256": "1d9fe521af5cc86aa932e1a0fad2262550cc96f49ab0803ce90bc31af2ba780b"
+    },
+    "cdst_test": {
+      "rows": 1621,
+      "sha256": "52021e829149419252c1b93a34bd0cab7fd46ef9cfa016919e14846d8d11e696"
+    }
+  }
+}

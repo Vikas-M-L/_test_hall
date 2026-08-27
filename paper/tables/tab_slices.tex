@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\small
+\caption{PharmaGuard-X macro-F1 by hallucination type (groups with $\geq$10 claims).}
+\label{tab:slices}
+\begin{tabular}{llrrrr}
+\toprule
+\textbf{Type} & \textbf{Error introduced} & \multicolumn{2}{c}{\textbf{test}} & \multicolumn{2}{c}{\textbf{cdst\_test}} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+ & & $n$ & F1 & $n$ & F1 \\
+\midrule
+\texttt{S1\_FACTUAL} & faithful statement (negative class) & 1,188 & 0.940 & 448 & 1.000 \\
+\texttt{H1\_FICTITIOUS\_DRUG} & drug name does not exist & -- & -- & 500 & 1.000 \\
+\texttt{H2\_NEAR\_REAL\_DRUG} & misspelling of a real drug & -- & -- & 150 & 0.997 \\
+\texttt{H3\_LASA\_CONFUSABLE} & real drug, look-alike partner's properties & -- & -- & 73 & 0.635 \\
+\texttt{H4\_WRONG\_CLASS} & wrong pharmacological class & 333 & 0.782 & 150 & 0.846 \\
+\texttt{H5\_WRONG\_MECHANISM} & wrong mechanism of action & 114 & 0.500 & 150 & 0.214 \\
+\texttt{H6\_WRONG\_INDICATION} & wrong indication & 119 & 0.804 & 150 & 0.558 \\
+\texttt{H7\_MIXED} & several errors in one claim & 145 & 0.572 & -- & -- \\
+\texttt{U1\_UNSUPPORTED} & claim not decidable from the KB & 173 & 0.873 & -- & -- \\
+\bottomrule
+\end{tabular}
+\\[2pt]\parbox{\linewidth}{\footnotesize Entity-level fabrication (H1, H2) is close to solved because the knowledge base answers it directly. The attribute errors that require reasoning over drug facts --- wrong mechanism (H5) above all --- are where the headroom is.}
+\end{table}

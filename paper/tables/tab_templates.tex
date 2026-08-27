@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Each \texttt{evidence} template maps to exactly one label, with zero cross-contamination, across all splits combined. A six-rule substring matcher therefore reproduces the annotation.}
+\label{tab:templates}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Substring of \texttt{evidence}} & \textsc{sup} & \textsc{con} & \textsc{nsup} \\
+\midrule
+\texttt{Claim matches ground truth} & 2,154 & 0 & 0 \\
+\texttt{No ground truth} & 0 & 0 & 518 \\
+\texttt{does not clearly match or contradict} & 0 & 0 & 338 \\
+\texttt{No drug named} & 0 & 1,100 & 0 \\
+\texttt{LASA confusion:} & 0 & 132 & 0 \\
+\texttt{Claim used} & 0 & 450 & 0 \\
+\bottomrule
+\end{tabular}
+\\[2pt]\parbox{\linewidth}{\footnotesize \textsc{sup} = SUPPORTED, \textsc{con} = CONTRADICTED, \textsc{nsup} = NOT\_SUPPORTED. The zeros are the point: no template is ever ambiguous about the label.}
+\end{table}

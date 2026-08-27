@@ -1,0 +1,10 @@
+{
+  "split": "cdst_test",
+  "rows": 1621,
+  "sha256": "52021e829149419252c1b93a34bd0cab7fd46ef9cfa016919e14846d8d11e696",
+  "input_columns": [
+    "nli_premise",
+    "nli_hypothesis",
+    "question"
+  ]
+}

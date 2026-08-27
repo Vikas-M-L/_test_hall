@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Composition of the leakage-controlled splits (\texttt{data/honest/}), after removing train--eval claim overlap and mislabelled look-alike rows.}
+\label{tab:dataset}
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{Split} & \textbf{claims} & \textsc{sup} & \textsc{con} & \textsc{nsup} & \textbf{drugs} & \textbf{non-real ent.} \\
+\midrule
+\texttt{train} & 4,496 & 2,491 & 1,623 & 382 & 852 & 486 \\
+\texttt{validation} & 1,143 & 640 & 376 & 127 & 99 & 0 \\
+\texttt{test} & 2,072 & 1,188 & 614 & 270 & 167 & 0 \\
+\texttt{cdst\_test} & 1,621 & 448 & 1,173 & 0 & 1,110 & 723 \\
+\bottomrule
+\end{tabular}
+\\[2pt]\parbox{\linewidth}{\footnotesize `non-real ent.' counts claims whose subject is a fictitious, misspelled, or look-alike-confused drug name. These occur only in \texttt{train} and \texttt{cdst\_test}: \texttt{test} measures attribute errors about genuine drugs, while \texttt{cdst\_test} is where entity-level fabrication is measured.}
+\end{table}

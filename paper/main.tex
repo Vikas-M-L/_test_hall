@@ -1,0 +1,670 @@
+%% ============================================================================
+%%  PharmaGuard-X — arXiv / short-conference paper
+%%
+%%  Every number in this document comes from generated_macros.tex or a table in
+%%  tables/, all of which are written by 12_make_paper_assets.py from the result
+%%  artifacts in results/. Do not hard-code results here: re-run
+%%      python 09_run_benchmark.py --seeds 42 1 7
+%%      python 12_make_paper_assets.py
+%%  and the paper updates itself.
+%%
+%%  Build:  latexmk -pdf main.tex      (or upload this folder to Overleaf)
+%% ============================================================================
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{times}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{xspace}
+\usepackage{balance}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,shapes.geometric}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks,breaklinks]{hyperref}
+\usepackage{url}
+
+\newcommand{\sysname}{PharmaGuard-X\xspace}
+\newcommand{\dataname}{PharmaConfuse\xspace}
+\newcommand{\lasa}{LASA\xspace}
+
+\input{generated_macros}
+
+\title{\vspace{-1.2em}\bfseries Your Hallucination Detector May Be Reading the Answer Key:\\
+       A Leakage Audit and a Knowledge-Grounded Benchmark for\\
+       Drug-Information Hallucination Detection}
+
+\author{%
+  \normalsize Anonymous submission\\
+  \small \texttt{https://github.com/}\,\textit{(repository released on publication)}
+}
+\date{}
+
+\begin{document}
+\maketitle
+
+% ─────────────────────────────────────────────────────────────────────────────
+\begin{abstract}
+\noindent
+Automatic detection of hallucinated drug information is safety-critical, and
+recent benchmarks report near-perfect accuracy on it. We show that such numbers
+can be an artifact of how the data is built rather than evidence of medical
+reasoning. Auditing \dataname, a \NRawClaims-claim corpus of drug question--answer
+pairs with a nine-way hallucination taxonomy that \emph{we} constructed, we find
+that its per-claim \texttt{evidence} field --- intended as retrieved supporting
+text --- is generated from the gold label by six deterministic templates
+covering \LeakTemplatePct\% of rows. A bag-of-words classifier that reads
+\emph{only} \texttt{evidence}, and never sees the claim, reaches
+\LeakEvidenceTest macro-F1, while the same model reading only the claim reaches
+\LeakClaimTest. The published fine-tuned transformer result of $1.0000$ on every
+stratum is therefore a measurement of template memorisation.
+
+We respond with three artifacts. First, a leakage audit that is cheap to run and
+that we recommend as a default check for any evidence-annotated benchmark.
+Second, leakage-controlled splits in which the label-derived field is removed
+from every input and replaced by premises assembled from an independent
+two-tier drug knowledge base (\KBVocab RxNorm ingredient names for existence
+checking, \KBFacts fact records for attributes), with train--evaluation claim
+overlap removed and mislabelled rows repaired. Third, \sysname, a modular
+detector that composes dictionary and morphology-based drug recognition,
+look-alike/sound-alike name resolution under an explicit edit budget, natural
+language inference against knowledge-base premises, and a calibrated fusion
+layer. On the leakage-controlled splits \sysname reaches \OursTest and \OursCdst
+macro-F1, against \OracleTest and \OracleCdst for the leaky oracle: the gap is
+the size of the illusion. We also report an annotation ceiling --- content-free
+boilerplate claims that carry conflicting labels --- so that future work can
+tell model error from label noise.
+\end{abstract}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Introduction}
+
+Large language models asked about medicines produce fluent text that is
+sometimes wrong in ways that matter: a drug that does not exist, a real drug
+described with the properties of the similarly-spelled drug next to it on the
+shelf, a correct drug attached to the wrong mechanism of action. Because
+clinicians and patients increasingly encounter such text, automatic detection of
+hallucinated drug information has become an active problem, and reported
+accuracies are high.
+
+This paper starts from a negative result about our own work. We built \dataname,
+a claim-level corpus of drug question--answer pairs annotated with a nine-way
+hallucination taxonomy, and fine-tuned DeBERTa-v3 on it. The model reached a
+macro-F1 of $1.0000$ --- not on the easy slice, but on every stratum, including
+held-out drugs and an adversarial challenge split --- with training loss
+collapsing below $10^{-3}$ within a single epoch. A result that good is a bug
+report.
+
+It was. Each claim in \dataname carries an \texttt{evidence} field, which we had
+intended as retrieved supporting text and which the training script concatenated
+to the claim as model input. That field is not retrieved. It is composed by the
+generator \emph{from the gold label}, through a small set of fixed templates:
+\texttt{"Claim matches ground truth"} for supported claims, \texttt{"No drug
+named \dots\ exists"} for fabricated drugs, and so on. Six such substrings cover
+\LeakTemplateN of \LeakTemplateTotal audited rows (\LeakTemplatePct\%) and map to
+labels with no overlap whatsoever
+(Table~\ref{tab:templates}). The transformer had learned a substring lookup.
+
+We think this failure is worth reporting rather than quietly fixing, for two
+reasons. It is easy to introduce: the field was populated by the same code that
+assigned the label, which is the natural way to write such a generator, and the
+resulting string looks like evidence when a human inspects a row. And it is easy
+to miss: the corpus passes the usual hygiene checks --- no duplicate rows across
+splits, a stratified adversarial test set, plausible per-class metrics --- while
+being solvable by a substring matcher.
+
+\paragraph{Contributions.}
+\begin{enumerate}\itemsep2pt
+\item \textbf{A leakage audit} (\S\ref{sec:leakage}) that isolates label leakage
+  by holding the model class fixed and varying only which text field is the
+  input. Evidence-only versus claim-only performance brackets the shortcut, and
+  a template-to-label contingency table localises it. The audit costs seconds
+  and we release it as a script.
+\item \textbf{A leakage-controlled benchmark} (\S\ref{sec:data}) in which the
+  label-derived field is removed from every input and replaced by premises
+  assembled from a two-tier drug knowledge base built independently of the
+  annotation, train--evaluation claim overlap is removed, and mislabelled
+  synthetic rows are repaired. We additionally identify and flag an
+  \emph{annotation ceiling}: content-free boilerplate claims that appear with
+  two or three different labels.
+\item \textbf{\sysname} (\S\ref{sec:method}), a modular detector whose stages
+  are individually inspectable: drug-name recognition, look-alike/sound-alike
+  resolution under an edit budget, NLI against knowledge-base premises, and
+  calibrated fusion. We report per-error-type behaviour and calibration, and we
+  are explicit about which error types the knowledge base solves outright and
+  which remain open (\S\ref{sec:error}).
+\end{enumerate}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Related Work}
+
+\paragraph{Shortcut learning and benchmark leakage.}
+That models exploit spurious cues rather than the intended competence is well
+documented: hypothesis-only baselines solve much of natural language inference
+\citep{poliak2018hypothesis,gururangan2018annotation}, lexical overlap heuristics
+inflate NLI accuracy \citep{mccoy2019right}, and annotation procedures leave
+detectable artifacts \citep{geirhos2020shortcut}. Our case is a stronger form:
+the shortcut is not a statistical correlate of the label but a deterministic
+encoding of it, placed in a field whose name advertises it as evidence. The
+diagnostic we recommend --- ablate the input field, hold the model fixed ---
+follows the partial-input tradition \citep{poliak2018hypothesis} and is, we
+argue, the minimum bar for any benchmark that ships per-example evidence
+annotations.
+
+\paragraph{Hallucination detection and fact verification.}
+Claim-level verification against retrieved text is the dominant framing
+\citep{thorne2018fever,wadden2020fact}, with entailment models scoring
+claim--premise pairs, and surveys catalogue hallucination taxonomies
+\citep{ji2023survey}. In the biomedical domain, work on factuality of clinical
+and pharmaceutical text emphasises that generic entailment models transfer
+poorly without domain grounding \citep{wadden2020fact}. \sysname follows the
+retrieve-then-entail structure but grounds in a structured drug vocabulary
+rather than a text corpus, which lets the entity-level checks be exact.
+
+\paragraph{Look-alike/sound-alike medication names.}
+Confusion between orthographically or phonetically similar drug names is a
+recognised source of dispensing error, and safety organisations publish curated
+confusion lists \citep{ismp2023lasa}. Computational treatments use string and
+phonetic similarity --- Jaro--Winkler, Metaphone, Soundex --- to score
+confusability \citep{lambert1999similarity}. To our knowledge \lasa
+confusability has not previously been used as a feature for hallucination
+detection, and \S\ref{sec:lasa} shows why doing so naively fails: at realistic
+vocabulary sizes, similarity thresholds alone flag ordinary English words as
+drug names.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{The \dataname Corpus}
+\label{sec:data}
+
+\paragraph{Construction.}
+\dataname pairs a question about a drug with a candidate answer, decomposes the
+answer into atomic claims, and labels each claim
+\textsc{supported} / \textsc{contradicted} / \textsc{not\_supported}. Answers are
+composed programmatically from a table of verified drug facts (class,
+indication, mechanism, RxCUI) using a library of question and answer templates,
+into which specific error types are injected. No live language model was
+sampled; every row records \texttt{offline\_simulation} or
+\texttt{synthetic\_generation} as its source. \dataname is therefore a
+\emph{diagnostic} benchmark in the sense of CheckList \citep{ribeiro2020beyond}
+and HANS \citep{mccoy2019right}: it measures whether a detector catches
+error types that are specified in advance, not whether it matches the natural
+error distribution of a deployed model. We return to this in
+\S\ref{sec:limitations}.
+
+\paragraph{Taxonomy.}
+Nine claim categories span two levels. \emph{Entity-level} errors concern the
+drug name itself: \texttt{H1} a name that does not exist, \texttt{H2} a
+misspelling of a real name, \texttt{H3} a real drug described with its
+look-alike partner's properties. \emph{Attribute-level} errors keep a genuine
+name and corrupt a fact: \texttt{H4} class, \texttt{H5} mechanism, \texttt{H6}
+indication, \texttt{H7} several at once. \texttt{S1} marks faithful claims and
+\texttt{U1} claims the knowledge base cannot decide. Table~\ref{tab:slices}
+lists them with per-type results.
+
+\paragraph{Splits.}
+Table~\ref{tab:dataset} gives the composition. Two evaluation sets serve
+different purposes. \texttt{test} contains only genuine drug names, so it
+measures attribute-level reasoning. \texttt{cdst\_test} is an adversarial
+challenge set that adds fabricated, misspelled and look-alike-confused names,
+and was deliberately built so that its claim phrasing parallels the supported
+claims --- removing the claim-structure cue that a model could otherwise exploit.
+Because entity-level error types occur only in \texttt{train} and
+\texttt{cdst\_test}, the two evaluation sets are complementary rather than
+redundant, and we report both throughout.
+
+\input{tables/tab_dataset}
+
+\paragraph{Repairs.}
+Building the leakage-controlled release surfaced three defects we fixed. Some
+\texttt{H3} rows were generated from self-pairs (a drug paired with itself) or
+from a fabricated partner name, so the injected "wrong" property was in fact the
+drug's true property while the label said \textsc{contradicted}; we detect these
+by comparing the injected descriptor against the knowledge base and drop them
+(\NCollisionsDropped rows). \texttt{H2} rows were not flagged as \lasa\ despite
+being confusable by construction. And \NOverlapDropped training claims also
+appeared verbatim in an evaluation split; these are removed from training.
+
+\paragraph{An annotation ceiling.}
+\label{sec:ceiling}
+A subtler defect cannot be repaired, only measured. The answer templates emit
+content-free connective sentences --- \emph{"This action underlies its
+therapeutic effects."}, \emph{"It is commonly used in clinical practice for its
+therapeutic effects."} --- which the decomposer dutifully extracts as atomic
+claims. Such a sentence asserts nothing checkable about any particular drug, and
+the annotation reflects that: \NAmbClaims distinct claim strings appear with two
+or three \emph{different} labels, covering \NAmbRows rows, \NAmbPct\% of the
+corpus. No detector can be correct on all of them. We flag these rows rather than
+deleting them --- deleting would inflate headline numbers and hide the problem
+--- and report a \emph{decidable-only} slice alongside the full result, so that
+model error can be told apart from label noise. Benchmarks that decompose
+generated text into atomic claims should expect this failure mode: fluency
+templates produce sentences that are grammatical, topical, and semantically
+empty.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Leakage Audit}
+\label{sec:leakage}
+
+\paragraph{Method.}
+The audit varies one thing: which text field the classifier reads. Model class
+(TF-IDF over unigrams and bigrams, logistic regression), splits, and label set
+are held fixed across rows of Table~\ref{tab:leakage}. Three inputs are
+compared: the \texttt{evidence} field alone, the claim alone, and the
+claim-plus-evidence concatenation that our training script actually used. If
+\texttt{evidence} were retrieved support, a classifier denied the claim could
+not tell whether the claim is supported \emph{by} it, and evidence-only accuracy
+would be near chance.
+
+\input{tables/tab_leakage}
+
+\paragraph{Result.}
+Evidence-only reaches \LeakEvidenceTest macro-F1 on \texttt{test} and
+\LeakEvidenceCdst on \texttt{cdst\_test}; claim-only reaches \LeakClaimTest and
+\LeakClaimCdst. Adding the claim to the evidence changes nothing, because the
+evidence already determines the label. Table~\ref{tab:templates} localises the
+mechanism: six substrings partition the labels with no cross-contamination, so a
+six-rule matcher reproduces the annotation. The $1.0000$ transformer result is
+this lookup, learned.
+
+\input{tables/tab_templates}
+
+\paragraph{Why claim-only is not chance either.}
+Claim-only sits well above the majority baseline, which reflects a second, weaker
+cue: synthetic \textsc{contradicted} claims share a phrasing template
+(\emph{"X is a real therapeutic agent classified as \dots"}) with names never
+seen in supported claims. \texttt{cdst\_test} was constructed to neutralise this
+by giving its supported and contradicted claims parallel phrasing, which is why
+we treat \texttt{cdst\_test} as the more trustworthy of the two evaluation sets
+even though it is the harder one.
+
+\paragraph{Recommendation.}
+Run the partial-input probe before reporting a headline number, and report it in
+the paper. Two symptoms should prompt it: any single field that reaches
+near-perfect accuracy alone, and a training loss that collapses within an epoch.
+Both were visible in our logs before we understood them.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{\sysname}
+\label{sec:method}
+
+\sysname takes a question and a candidate answer and returns a verdict per
+atomic claim with a confidence and a human-readable rationale. Every stage reads
+only the claim, the question, and the knowledge base --- never the corpus's
+label-derived field. Figure~\ref{fig:system} shows the flow.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  node distance=6mm and 9mm,
+  box/.style={draw,rounded corners=2pt,align=center,inner sep=4pt,minimum height=8mm,fill=blue!4},
+  kbx/.style={draw,rounded corners=2pt,align=center,inner sep=4pt,minimum height=8mm,fill=orange!8},
+  out/.style={draw,rounded corners=2pt,align=center,inner sep=4pt,minimum height=8mm,fill=green!8},
+  ar/.style={-{Stealth[length=2mm]},thick,gray!70}]
+
+  \node[box] (ans) {candidate\\answer};
+  \node[box,right=of ans] (ner) {\textbf{1.\ recognise}\\dictionary $\cup$\\morphology $\cup$ fuzzy};
+  \node[box,right=of ner] (res) {\textbf{2.\ resolve}\\RxNorm exact,\\else \lasa\ + edit budget};
+  \node[box,above right=2mm and 9mm of res] (prem) {\textbf{3.\ premise}\\facts, or\\``no such drug''};
+  \node[box,below right=2mm and 9mm of res] (claims) {\textbf{3$'$.\ decompose}\\atomic claims,\\anaphora resolved};
+  \node[box,right=16mm of res] (nli) {};
+  \node[box,right=of prem] (nlibox) {\textbf{4.\ entail}\\NLI premise\\vs.\ claim};
+  \node[out,below right=2mm and 9mm of nlibox] (fuse) {\textbf{5.\ fuse}\\calibrated\\logistic model};
+  \node[out,right=of fuse] (verdict) {verdict\\+ confidence\\+ rationale};
+
+  \node[kbx,below=14mm of res] (kb) {\textbf{two-tier knowledge base}\ \ \ \KBVocab RxNorm ingredient names (existence, \lasa\ pool)\ \ $\cdot$\ \ \KBFacts fact records (class, indication, mechanism, RxCUI)};
+
+  \draw[ar] (ans) -- (ner);
+  \draw[ar] (ner) -- (res);
+  \draw[ar] (res) -- (prem);
+  \draw[ar] (ans.south) |- (claims.west);
+  \draw[ar] (prem) -- (nlibox);
+  \draw[ar] (claims.east) -- ++(6mm,0) |- (nlibox.south west);
+  \draw[ar] (nlibox) -- (fuse);
+  \draw[ar] (res.south east) -- ++(4mm,-4mm) -| (fuse.north west);
+  \draw[ar] (fuse) -- (verdict);
+  \draw[ar,dashed] (kb.north) -- (res.south);
+  \draw[ar,dashed] (kb.east) -| (prem.south);
+
+  \node[anchor=west,font=\footnotesize\itshape,gray!60!black] at ([yshift=-9mm]kb.south west)
+    {entity signals bypass NLI and reach the fusion layer directly: a fabricated name is decidable without entailment.};
+\end{tikzpicture}
+\caption{\sysname. Stages 1--2 answer \emph{does this drug exist?}; stages 3--4
+answer \emph{are these facts right?}; stage 5 combines them. The knowledge base
+is built from RxNorm and the corpus's fact table, never from the annotation.}
+\label{fig:system}
+\end{figure*}
+
+\subsection{Two-tier knowledge base}
+\label{sec:kb}
+Attribute checking and existence checking need different coverage, and conflating
+them causes a specific failure. Our first knowledge base held only the
+\KBFacts drugs the corpus mentions, with full attributes each. Under it,
+\emph{losartan} --- a common antihypertensive that the corpus happens not to
+discuss --- resolved as fabricated, because absence from the fact table was read
+as absence from medicine.
+
+We therefore separate the tiers. Tier one is the RxNorm ingredient vocabulary
+(\texttt{TTY=IN}), \KBVocab names after filtering to
+international-nonproprietary-name morphology, used for existence checking and as
+the candidate pool for confusability. Tier two is the \KBFacts fact records that
+carry attributes. A drug present in tier one but not tier two is
+\emph{verified}; its premise simply states existence and RxCUI and omits
+attributes. The alternative --- inventing attributes to fill the gap --- would
+put fabricated facts into the premise the detector reasons over.
+
+\subsection{Drug-name recognition}
+Three passes run over the answer. A dictionary pass matches known names exactly
+with word boundaries, longest match first, compiled once into a single regular
+expression. A morphology pass accepts tokens carrying international
+nonproprietary name stems (\texttt{-azole}, \texttt{-olol}, \texttt{-sartan},
+\texttt{-mab}, and $41$ others), which catches real drugs absent from the
+vocabulary. A fuzzy pass catches misspellings, subject to the edit budget below.
+
+\subsection{\lasa\ confusability, and why a threshold is not enough}
+\label{sec:lasa}
+Confusability is scored two ways: orthographic Jaro--Winkler similarity between
+names, and phonetic Jaro--Winkler over Metaphone codes. Two facts made the naive
+formulation unusable, and both are worth recording because they are properties of
+the vocabulary rather than of our implementation.
+
+\emph{Phonetic similarity alone cannot accept.} Metaphone collides aggressively:
+\emph{continue} and \emph{quinidine} both encode to \texttt{KNTN}, giving a
+phonetic score of $1.00$ at an orthographic similarity of $0.56$. Any rule that
+accepts on sound alone therefore reports a common English verb as an
+antiarrhythmic. We require an orthographic floor before phonetic evidence counts.
+
+\emph{Similarity thresholds alone cannot accept either.} With
+$\approx4{,}300$ single-word ingredient names in the pool, the space of plausible
+letter strings is dense enough that ordinary prose has close drug neighbours:
+\emph{continue}/\emph{coniine} scores $0.908$, \emph{condition}/\emph{coniine}
+$0.889$, \emph{treatment}/\emph{triamterene} $0.864$, \emph{patients}/%
+\emph{patisiran} $0.850$ --- all above the $0.85$ threshold that correctly
+accepts genuine misspellings. Raising the threshold to exclude them also
+excludes real typos.
+
+What separates the two cases is not similarity but \emph{effort}. A typo differs
+from its target by a small number of edits regardless of similarity score, while
+a prose word that happens to resemble a drug name differs by many. We formalise
+this as an edit budget: a token may be treated as a corruption of a real name
+$r$ only if
+\begin{equation}
+\mathrm{lev}(t, r)\ \leq\ \max\bigl(1,\ \lfloor 0.25\,|r| \rfloor\bigr),
+\label{eq:budget}
+\end{equation}
+one edit per four characters of the target. This separates the two classes
+cleanly, and the separation is by edit count rather than by similarity. Genuine
+misspellings stay inside the budget --- \emph{losartin}$\to$\emph{losartan} is
+$1$ edit against a budget of $2$, \emph{amlodipne}$\to$\emph{amlodipine} $1$
+against $2$, \emph{ciproflaxin}$\to$\emph{ciprofloxacin} $3$ against $3$ ---
+while the prose collisions above fall outside it despite their high similarity:
+\emph{continue}/\emph{coniine} needs $2$ edits against a budget of $1$,
+\emph{condition}/\emph{coniine} $4$ against $1$,
+\emph{treatment}/\emph{triamterene} $5$ against $2$, and
+\emph{patients}/\emph{patisiran} $5$ against $2$. On our probe sets the rule
+accepts $17/17$ genuine misspellings and $0/39$ common English words; both sets
+are parametrised unit tests, so this claim fails CI if the predicate regresses.
+
+Critically, the budget applies to only one of two distinct questions. Asking
+\emph{is this unknown token a corrupted real name?} is a question about effort,
+so the budget applies. Asking \emph{are these two real names confusable with
+each other?} is not: \emph{hydralazine} and \emph{hydroxyzine} are a documented
+confusion pair \citep{ismp2023lasa} and differ by three edits, over a budget of
+two. Conflating the predicates either admits prose as drugs or discards the
+curated confusion pairs the \lasa\ literature is built on. \sysname keeps them
+separate.
+
+\subsection{Premises, entailment, and fusion}
+For each claim, a premise is assembled from the knowledge base: canonical facts
+for a drug with attributes, existence alone for a vocabulary-only drug, and for
+an unrecognised name an explicit statement that no such approved drug exists
+together with its nearest real neighbour and that neighbour's properties. The
+premise never contains the label or any provenance metadata.
+
+Claims that open with a pronoun are un-judgeable in isolation, and the corpus is
+full of them: resolving \emph{"It lowers hepatic glucose production."} against
+\emph{metformin} moves the entailment probability from $0.038$ to $0.996$. We
+therefore insert the referent subject before scoring, and record how often this
+fires --- $10\%$ of \texttt{train}, $21\%$ of \texttt{validation} and $23\%$ of
+\texttt{test} claims, but under $1\%$ of \texttt{cdst\_test}, whose adversarial
+claims were written with explicit subjects throughout.
+
+A cross-encoder NLI model \citep{he2021deberta} scores premise against claim.
+The fusion layer is a logistic regression over nine features: three NLI
+probabilities, five entity features (trust in the resolved status, fabricated
+and \lasa\ indicators, and the two similarity scores), and lexical overlap
+between premise and claim. Entity features reach fusion directly, without
+passing through NLI, because a fabricated name is decidable without entailment.
+
+The runtime detector and the benchmark share one feature definition, validated
+on load: the saved model records its feature names and refuses to score a
+mismatched vector. This is not hygiene theatre. An earlier version trained on
+nine features while the deployed pipeline built six, so the deployed system
+scored misaligned columns --- exactly the class of defect that produces a paper
+whose numbers do not describe the released code.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Experiments}
+\label{sec:experiments}
+
+\paragraph{Setup.}
+All systems are evaluated on the leakage-controlled splits and see only the
+knowledge-base premise, the claim, and the question. Macro-F1 is averaged over
+the classes present in the reference labels; \texttt{cdst\_test} contains no
+\textsc{not\_supported} rows, and including an unpopulated class would penalise a
+model twice for predicting it. We report a $95\%$ percentile bootstrap interval
+over evaluation rows rather than relying on seed variance: logistic regression
+with lbfgs is deterministic given the split, so its across-seed standard
+deviation is exactly zero and says nothing about estimation precision.
+
+\paragraph{Systems.}
+\emph{Majority} predicts the most frequent training label. \emph{TF-IDF (claim
+only)} has no access to drug knowledge and measures what claim phrasing alone
+buys. \emph{TF-IDF (premise + claim)} adds knowledge but no reasoning over it.
+\emph{Zero-shot NLI} is the cross-encoder with an argmax decision rule and no
+training on our data. \emph{\sysname} is the full fusion. The \emph{oracle} row
+reads the leaky \texttt{evidence} field; it is not a competing system but a
+marker of the ceiling leakage manufactures.
+
+\input{tables/tab_main}
+
+\paragraph{Results.}
+Table~\ref{tab:main} gives the main comparison. \sysname reaches \OursTest on
+\texttt{test} and \OursCdst on \texttt{cdst\_test}. The ordering is informative.
+Adding knowledge-base premises to a bag-of-words model helps substantially,
+confirming that the premises carry real signal rather than restating the label.
+Zero-shot NLI is stronger still on \texttt{cdst\_test} (\NliCdst), where
+fabricated names make premises decisive. Fusion adds \GainOverNliCdst over
+zero-shot NLI there, most of it from entity features that entailment cannot
+express. The distance to the oracle remains \OracleGapTest on \texttt{test} and
+\OracleGapCdst on \texttt{cdst\_test}: that gap, and not any of the honest
+numbers, is what the original $1.0000$ was measuring.
+
+\paragraph{Macro-F1 hides the number that matters for safety.}
+A detector's headline score says little about how many hallucinations it lets
+through, and for this application that is the quantity of interest. On
+\texttt{cdst\_test}, \sysname predicts \textsc{contradicted} with precision
+\HallucPrecCdst and recall \HallucRecallCdst: when it raises a flag it is right,
+but it misses roughly a quarter of hallucinated claims. On \texttt{test}, where
+the errors are attribute-level rather than entity-level, recall falls to
+\HallucRecallTest at precision \HallucPrecTest. We report these alongside
+macro-F1 because a system deployed as a filter is characterised by its misses,
+and a reader who sees only \OursCdst will overestimate how much of the
+hallucinated content is actually caught.
+
+\paragraph{The annotation ceiling costs about two points.}
+Excluding the \NAmbTest label-ambiguous claims in \texttt{test}
+(\S\ref{sec:ceiling}) raises macro-F1 from \OursTest to \DecidableTest over the
+remaining \NDecidableTest claims. \texttt{cdst\_test} contains \NAmbCdst such
+claims, so its score is unaffected --- its adversarial claims were written with
+explicit content, which is a further reason to regard it as the more trustworthy
+evaluation. Comparisons on these splits should quote the decidable-only figure
+for modelling progress and the full figure for absolute capability.
+
+\input{tables/tab_slices}
+
+\paragraph{Calibration.}
+Figure~\ref{fig:reliability} plots reliability for the fusion model, with
+expected calibration error of \EceTest on \texttt{test} and \EceCdst on
+\texttt{cdst\_test}. Confidences are usable as-is for triage on \texttt{test};
+on the adversarial split the model is mildly overconfident in its middle bins,
+which matters for any deployment that routes low-confidence claims to human
+review.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/reliability}
+\caption{Reliability of the fusion model's confidence. Counts under each point
+give the number of claims in that bin.}
+\label{fig:reliability}
+\end{figure}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Error Analysis}
+\label{sec:error}
+
+Table~\ref{tab:slices} separates what the knowledge base solves from what
+remains open, and the split is sharp.
+
+\paragraph{Entity-level errors are essentially solved, and this is not a
+modelling achievement.} Fabricated names (\texttt{H1}) and misspellings
+(\texttt{H2}) are near-ceiling because a vocabulary lookup answers them
+directly. We report this plainly: any system with an adequate drug vocabulary
+should match it, and a benchmark whose headline is dominated by these categories
+will overstate how much reasoning it measures. The interesting content of
+\texttt{H1}/\texttt{H2} is not whether they can be detected but whether the
+vocabulary is complete enough to avoid false alarms --- which is what motivated
+the two-tier design in \S\ref{sec:kb}, and what the \emph{losartan} failure
+would otherwise have cost.
+
+\paragraph{Attribute-level errors are where the headroom is.} Wrong mechanism
+(\texttt{H5}) is weakest by a wide margin. The failure is legible: a claim like
+\emph{"Warfarin works by blocking beta-adrenergic receptors"} shares most of its
+content words with a correct mechanism statement, and entailment models are
+known to be weak at exactly this --- detecting that a syntactically ordinary
+sentence names the wrong participant. Wrong class (\texttt{H4}) and wrong
+indication (\texttt{H6}) fall between, and benefit from the premise stating the
+true class or indication explicitly.
+
+\paragraph{Look-alike confusion (\texttt{H3}) is the hardest honest case.} By
+construction, the drug name is real and its stated properties belong to a
+different real drug. Neither tier of the knowledge base flags the entity, so
+detection has to come from the attribute comparison, and the \lasa\ features
+give only a hint that confusion is plausible. This is the category we would
+prioritise next, and it is also the category where our own generator was most
+error-prone (\S\ref{sec:data}), which is unlikely to be coincidence: adversarial
+cases are hard to generate for the same reason they are hard to detect.
+
+\paragraph{A limitation the features make unavoidable.} Requiring an
+orthographic floor before phonetic evidence counts (\S\ref{sec:lasa}) means
+\sysname misses pure sound-alike pairs with dissimilar spelling. Real examples
+exist and matter clinically. The fix is a curated confusion list rather than a
+better threshold, since the vocabulary-density argument in \S\ref{sec:lasa}
+applies to any purely phonetic rule.
+
+\paragraph{Seen versus unseen drugs.} Performance does not collapse on drugs
+absent from training, which is expected given that the knowledge base, not the
+training set, supplies the facts. On \texttt{cdst\_test} the unseen slice scores
+\emph{higher} than the seen one, because seen drugs there are concentrated in the
+hard attribute-level categories while unseen drugs include the fabricated names.
+Slice comparisons across correlated strata should be read with that in mind.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Limitations}
+\label{sec:limitations}
+
+\paragraph{The corpus is programmatically generated.} Answers are composed from
+templates over a verified fact table, not sampled from a deployed language
+model. \dataname therefore measures whether a detector catches error types
+specified in advance; it does not establish performance against the error
+distribution a real model produces, which is likely to be subtler and less
+evenly distributed across our taxonomy. Validating on outputs from deployed
+models is the natural next step, and would require human annotation we have not
+done.
+
+\paragraph{An annotation ceiling of about ten percent.} As quantified in
+\S\ref{sec:ceiling}, content-free boilerplate claims carry conflicting labels
+across \NAmbPct\% of rows. Our headline numbers are depressed by this and any
+future comparison on these splits inherits it; the decidable-only slice we report
+is the fairer comparison for modelling progress.
+
+\paragraph{Single knowledge source, English only.} Existence checking rests on
+RxNorm, which reflects United States drug approvals; attributes come from the
+corpus's fact table, whose provenance we inherit rather than audit. Names are
+handled in English orthography, and the phonetic component assumes English
+pronunciation, so the \lasa\ analysis does not transfer directly to other
+languages.
+
+\paragraph{Claim decomposition is regex-based.} Sentence splitting with a
+heuristic filter is adequate for template-generated answers and would not be for
+free text, where clause-level claims and cross-sentence dependencies matter.
+
+\paragraph{No fine-tuned transformer in the honest comparison.} We report
+zero-shot NLI and a trained fusion layer, but not a fine-tuned DeBERTa on the
+leakage-controlled inputs. Our only fine-tuned result was the leaky one, and we
+declined to reuse it; establishing that number is straightforward and is left as
+the obvious extension.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Ethical Considerations}
+
+\sysname is a research prototype and must not be used to make clinical
+decisions. A missed hallucination is a patient-safety event, and our best honest
+macro-F1 leaves substantial error; the appropriate deployment is triage that
+routes flagged claims to a qualified human, never autonomous approval of drug
+information. Two specific risks deserve naming. A verdict of \emph{verified}
+means only that a name appears in RxNorm and that the stated facts are not
+contradicted by the knowledge base --- not that the claim is clinically
+appropriate for any patient. And because the system is more accurate on
+entity-level errors than on mechanism errors, its aggregate score overstates its
+reliability on precisely the subtler claims a non-expert reader is least able to
+check.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Conclusion}
+
+A hallucination detector that scores $1.0000$ was reading a field generated from
+the answer key. We reported the audit that found it, released splits in which it
+cannot recur, and built a detector that reaches \OursCdst macro-F1 on the
+adversarial split by grounding in a drug vocabulary rather than in the
+annotation. Along the way, two findings generalise beyond this corpus: at
+realistic vocabulary sizes, name-similarity thresholds must be paired with an
+edit budget or they will flag ordinary prose as medication; and pipelines that
+decompose generated text into atomic claims will manufacture semantically empty
+claims that no annotation can label consistently. Both are cheap to check and
+expensive to discover late.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section*{Reproducibility}
+
+The repository contains the audit, the dataset builder, the detector, the
+benchmark, and this paper's asset generator. Every number in this document is
+produced by \texttt{12\_make\_paper\_assets.py} from result files and injected as
+a macro or an \verb|\input| table, so no result is transcribed by hand. The
+pipeline is:
+
+\begin{quote}\footnotesize\ttfamily
+10\_build\_kb.py\ \ \ \ \ \ \ \ \ \ \# knowledge base\\
+11\_build\_honest\_dataset.py\ \# splits\\
+08\_leakage\_audit.py\ \ \ \ \ \ \ \# Tables 1--2\\
+09\_run\_benchmark.py\ \ \ \ \ \ \ \# Tables 3--4, Fig.\ 2\\
+12\_make\_paper\_assets.py\ \ \ \# paper assets
+\end{quote}
+
+Splits carry SHA-256 fingerprints; the NLI cache is keyed by a hash of the
+premise--hypothesis text, so changing the knowledge base invalidates it rather
+than silently reusing scores for inputs that no longer exist. A test suite
+covers the knowledge base, the \lasa\ predicates including the prose
+false-positive probes of \S\ref{sec:lasa}, premise label-independence, entity
+offset validity, and the feature contract.
+
+\balance
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

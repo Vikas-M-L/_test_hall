@@ -1,0 +1,173 @@
+PharmaConfuse — Error Analysis Report
+Prediction files: predictions_b1_nli_cdst_test.csv, predictions_b2_fast_cdst_test.csv, predictions_b3_fast_cdst_test.csv
+
+============================================================
+  Model: predictions_b1_nli_cdst_test  (1,629 rows)
+============================================================
+
+Per-class F1:
+              precision    recall  f1-score   support
+
+CONTRADICTED     0.9826    0.9102    0.9451      1181
+   SUPPORTED     0.8019    0.9576    0.8728       448
+
+    accuracy                         0.9233      1629
+   macro avg     0.8923    0.9339    0.9089      1629
+weighted avg     0.9329    0.9233    0.9252      1629
+
+Macro-F1: 0.9089
+
+Confusion matrix:
+                CONTRADICTED       SUPPORTED
+  CONTRADICTED            1075             106
+     SUPPORTED              19             429
+
+============================================================
+  Per-hallucination-type accuracy
+============================================================
+
+ hallucination_type  total  correct  accuracy
+ H3_LASA_CONFUSABLE     81       43    0.5309
+  H2_NEAR_REAL_DRUG    150       96    0.6400
+     H4_WRONG_CLASS    150      142    0.9467
+         S1_FACTUAL    448      429    0.9576
+ H5_WRONG_MECHANISM    150      145    0.9667
+H6_WRONG_INDICATION    150      149    0.9933
+ H1_FICTITIOUS_DRUG    500      500    1.0000
+
+  ⚠  3 weakest hallucination types:
+    H3_LASA_CONFUSABLE              acc=0.5309  (n=81)
+    H2_NEAR_REAL_DRUG               acc=0.6400  (n=150)
+    H4_WRONG_CLASS                  acc=0.9467  (n=150)
+
+============================================================
+  Per-difficulty accuracy
+============================================================
+
+ difficulty  total  correct  accuracy
+     medium     54       21    0.3889
+adversarial    150       96    0.6400
+       easy    448      429    0.9576
+       hard    977      958    0.9806
+
+============================================================
+  Seen vs unseen drug accuracy
+============================================================
+
+_drug_split  total  correct  accuracy
+     unseen   1035      950    0.9179
+       seen    594      554    0.9327
+
+============================================================
+  Model: predictions_b2_fast_cdst_test  (1,629 rows)
+============================================================
+
+Per-class F1:
+              precision    recall  f1-score   support
+
+CONTRADICTED     1.0000    0.4352    0.6065      1181
+   SUPPORTED     0.4018    1.0000    0.5733       448
+
+    accuracy                         0.5905      1629
+   macro avg     0.7009    0.7176    0.5899      1629
+weighted avg     0.8355    0.5905    0.5974      1629
+
+Macro-F1: 0.5899
+
+Confusion matrix:
+                CONTRADICTED       SUPPORTED
+  CONTRADICTED             514             667
+     SUPPORTED               0             448
+
+============================================================
+  Per-hallucination-type accuracy
+============================================================
+
+ hallucination_type  total  correct  accuracy
+ H1_FICTITIOUS_DRUG    500        0    0.0000
+  H2_NEAR_REAL_DRUG    150        0    0.0000
+ H3_LASA_CONFUSABLE     81       68    0.8395
+H6_WRONG_INDICATION    150      146    0.9733
+     H4_WRONG_CLASS    150      150    1.0000
+ H5_WRONG_MECHANISM    150      150    1.0000
+         S1_FACTUAL    448      448    1.0000
+
+  ⚠  3 weakest hallucination types:
+    H1_FICTITIOUS_DRUG              acc=0.0000  (n=500)
+    H2_NEAR_REAL_DRUG               acc=0.0000  (n=150)
+    H3_LASA_CONFUSABLE              acc=0.8395  (n=81)
+
+============================================================
+  Per-difficulty accuracy
+============================================================
+
+ difficulty  total  correct  accuracy
+adversarial    150        0    0.0000
+       hard    977      469    0.4800
+     medium     54       45    0.8333
+       easy    448      448    1.0000
+
+============================================================
+  Seen vs unseen drug accuracy
+============================================================
+
+_drug_split  total  correct  accuracy
+     unseen   1035      382    0.3691
+       seen    594      580    0.9764
+
+============================================================
+  Model: predictions_b3_fast_cdst_test  (1,629 rows)
+============================================================
+
+Per-class F1:
+              precision    recall  f1-score   support
+
+CONTRADICTED     1.0000    0.3175    0.4820      1181
+   SUPPORTED     0.3573    1.0000    0.5264       448
+
+    accuracy                         0.5052      1629
+   macro avg     0.6786    0.6588    0.5042      1629
+weighted avg     0.8232    0.5052    0.4942      1629
+
+Macro-F1: 0.5042
+
+Confusion matrix:
+                CONTRADICTED       SUPPORTED
+  CONTRADICTED             375             806
+     SUPPORTED               0             448
+
+============================================================
+  Per-hallucination-type accuracy
+============================================================
+
+ hallucination_type  total  correct  accuracy
+  H2_NEAR_REAL_DRUG    150        0    0.0000
+ H3_LASA_CONFUSABLE     81        5    0.0617
+ H5_WRONG_MECHANISM    150       21    0.1400
+H6_WRONG_INDICATION    150       48    0.3200
+ H1_FICTITIOUS_DRUG    500      180    0.3600
+     H4_WRONG_CLASS    150      121    0.8067
+         S1_FACTUAL    448      448    1.0000
+
+  ⚠  3 weakest hallucination types:
+    H2_NEAR_REAL_DRUG               acc=0.0000  (n=150)
+    H3_LASA_CONFUSABLE              acc=0.0617  (n=81)
+    H5_WRONG_MECHANISM              acc=0.1400  (n=150)
+
+============================================================
+  Per-difficulty accuracy
+============================================================
+
+ difficulty  total  correct  accuracy
+adversarial    150        0    0.0000
+     medium     54        4    0.0741
+       hard    977      371    0.3797
+       easy    448      448    1.0000
+
+============================================================
+  Seen vs unseen drug accuracy
+============================================================
+
+_drug_split  total  correct  accuracy
+     unseen   1035      454    0.4386
+       seen    594      369    0.6212

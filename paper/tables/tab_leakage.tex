@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Leakage audit. TF-IDF + logistic regression trained on the original PharmaConfuse splits, varying only which text field is the input. Macro-F1 / accuracy.}
+\label{tab:leakage}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Input given to the classifier} & \multicolumn{2}{c}{\textbf{test}} & \multicolumn{2}{c}{\textbf{cdst\_test}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & macro-F1 & acc. & macro-F1 & acc. \\
+\midrule
+\texttt{evidence} only & 1.0000 & 1.0000 & 0.9886 & 0.9908 \\
+\texttt{atomic\_claim} only & 0.6649 & 0.6501 & 0.5869 & 0.6083 \\
+claim + \texttt{evidence} (as shipped) & 1.0000 & 1.0000 & 0.9977 & 0.9982 \\
+\bottomrule
+\end{tabular}
+\\[2pt]\parbox{\linewidth}{\footnotesize Identical model class and features in every row; only the input text changes. A classifier that reads only \texttt{evidence} --- and never sees the claim --- recovers the label almost perfectly, so \texttt{evidence} is not retrieved support but a restatement of the annotation. 4,692 of 8,915 rows (52.6\%) match one of six label-deterministic templates (Table~\ref{tab:templates}).}
+\end{table}

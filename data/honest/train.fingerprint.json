@@ -1,0 +1,10 @@
+{
+  "split": "train",
+  "rows": 4496,
+  "sha256": "433fda10c4d64c747d69836ccec399c34fa72c555d703976cbf126061bcd26c1",
+  "input_columns": [
+    "nli_premise",
+    "nli_hypothesis",
+    "question"
+  ]
+}

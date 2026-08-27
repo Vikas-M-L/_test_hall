@@ -1,0 +1,111 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Scoring NLI (cached to results/_nli_cache/)…
+Loading weights:   0%|          | 0/202 [00:00<?, ?it/s]Loading weights:  33%|███▎      | 67/202 [00:00<00:00, 668.74it/s]Loading weights:  69%|██████▉   | 140/202 [00:00<00:00, 701.11it/s]Loading weights: 100%|██████████| 202/202 [00:00<00:00, 684.63it/s]
+[1mDebertaV2ForSequenceClassification LOAD REPORT[0m from: cross-encoder/nli-deberta-v3-base
+Key                             | Status     |  | 
+--------------------------------+------------+--+-
+deberta.embeddings.position_ids | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+  NLI[train] scoring 4496 rows (backend=model)…
+  NLI[validation] scoring 1143 rows (backend=model)…
+  NLI[test] scoring 2072 rows (backend=model)…
+  NLI[cdst_test] scoring 1621 rows (backend=model)…
+PharmaGuard-X — LEAKAGE-CONTROLLED BENCHMARK
+==============================================================
+Inputs: nli_premise (KB facts) + nli_hypothesis (claim). `evidence` is NEVER an input except for the oracle row.
+
+  train       n=4,496  labels={'SUPPORTED': 2491, 'CONTRADICTED': 1623, 'NOT_SUPPORTED': 382}
+  validation  n=1,143  labels={'SUPPORTED': 640, 'CONTRADICTED': 376, 'NOT_SUPPORTED': 127}
+  test        n=2,072  labels={'SUPPORTED': 1188, 'CONTRADICTED': 614, 'NOT_SUPPORTED': 270}
+  cdst_test   n=1,621  labels={'CONTRADICTED': 1173, 'SUPPORTED': 448}
+
+==============================================================
+  MAIN RESULTS  (mean ± std over seeds: 42, 1, 7)
+==============================================================
+  system                                    test macroF1     cdst_test macroF1
+  majority                                 0.2429                0.2165       
+  tfidf-claim                              0.4998 ±0.000         0.5743 ±0.000
+  tfidf-premise+claim                      0.5965 ±0.000         0.7096 ±0.000
+  [oracle] tfidf-evidence(LEAKY)           1.0000                0.9938       
+  nli-zeroshot                             0.5812                0.8102       
+  guardx-fusion (ours)                     0.6897 ±0.000         0.9109 ±0.000
+
+  Read: the oracle row shows what leakage buys (~1.0). Every honest system
+  sits far below it — that gap is the contribution of this benchmark.
+
+==============================================================
+  ABLATIONS / SLICES  — guardx-fusion
+==============================================================
+
+  --- test ---
+    overall: {'macro_f1': 0.6897, 'accuracy': 0.7736, 'n': 2072, 'classes': 3}
+    by hallucination type:
+      H4_WRONG_CLASS                     n=  333  macroF1=0.7824  acc=0.6426
+      H5_WRONG_MECHANISM                 n=  114  macroF1=0.5098  acc=0.3421
+      H6_WRONG_INDICATION                n=  119  macroF1=0.8040  acc=0.6723
+      H7_MIXED                           n=  145  macroF1=0.5724  acc=0.5655
+      S1_FACTUAL                         n= 1188  macroF1=0.9402  acc=0.8872
+      U1_UNSUPPORTED                     n=  173  macroF1=0.8730  acc=0.7746
+    by difficulty:
+      easy                               n= 1083  macroF1=0.9341  acc=0.8763
+      hard                               n=  614  macroF1=0.7495  acc=0.5993
+      medium                             n=  375  macroF1=0.8830  acc=0.7627
+    by entity type:
+      REAL                               n= 2072  macroF1=0.6897  acc=0.7736
+    by drug seen in train:
+      False                              n= 2010  macroF1=0.6921  acc=0.7751
+      True                               n=   62  macroF1=0.6126  acc=0.7258
+    LASA-only slice: {'macro_f1': 0.6096, 'accuracy': 0.7006, 'n': 167, 'classes': 3}
+    calibration ECE (10-bin): 0.0245
+
+               precision    recall  f1-score   support
+
+    SUPPORTED     0.9643    0.8872    0.9242      1188
+ CONTRADICTED     0.7146    0.5993    0.6519       614
+NOT_SUPPORTED     0.3901    0.6704    0.4932       270
+
+     accuracy                         0.7736      2072
+    macro avg     0.6897    0.7190    0.6897      2072
+ weighted avg     0.8155    0.7736    0.7873      2072
+
+
+  --- cdst_test ---
+    overall: {'macro_f1': 0.9109, 'accuracy': 0.8125, 'n': 1621, 'classes': 2}
+    by hallucination type:
+      H1_FICTITIOUS_DRUG                 n=  500  macroF1=1.0000  acc=1.0000
+      H2_NEAR_REAL_DRUG                  n=  150  macroF1=0.9967  acc=0.9933
+      H3_LASA_CONFUSABLE                 n=   73  macroF1=0.6355  acc=0.4658
+      H4_WRONG_CLASS                     n=  150  macroF1=0.8462  acc=0.7333
+      H5_WRONG_MECHANISM                 n=  150  macroF1=0.2143  acc=0.1200
+      H6_WRONG_INDICATION                n=  150  macroF1=0.5577  acc=0.3867
+      S1_FACTUAL                         n=  448  macroF1=1.0000  acc=1.0000
+    by difficulty:
+      adversarial                        n=  150  macroF1=0.9967  acc=0.9933
+      easy                               n=  448  macroF1=1.0000  acc=1.0000
+      hard                               n=  977  macroF1=0.8397  acc=0.7236
+      medium                             n=   46  macroF1=0.4407  acc=0.2826
+    by entity type:
+      FICTITIOUS                         n=  500  macroF1=1.0000  acc=1.0000
+      LASA_CONFUSABLE                    n=   73  macroF1=0.6355  acc=0.4658
+      NEAR_REAL                          n=  150  macroF1=0.9967  acc=0.9933
+      REAL                               n=  898  macroF1=0.7891  acc=0.7060
+    by drug seen in train:
+      False                              n= 1014  macroF1=0.9468  acc=0.8905
+      True                               n=  607  macroF1=0.7859  acc=0.6820
+    LASA-only slice: {'macro_f1': 0.9967, 'accuracy': 0.9933, 'n': 150, 'classes': 1}
+    calibration ECE (10-bin): 0.0687
+
+               precision    recall  f1-score   support
+
+    SUPPORTED     0.9432    1.0000    0.9707       448
+ CONTRADICTED     1.0000    0.7408    0.8511      1173
+NOT_SUPPORTED     0.0000    0.0000    0.0000         0
+
+     accuracy                         0.8125      1621
+    macro avg     0.6477    0.5803    0.6073      1621
+ weighted avg     0.9843    0.8125    0.8842      1621
+
+
+OK: wrote results/09_benchmark_report.txt and 09_benchmark_results.json

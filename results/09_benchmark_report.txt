@@ -1,0 +1,99 @@
+PharmaGuard-X — LEAKAGE-CONTROLLED BENCHMARK
+==============================================================
+Inputs: nli_premise (KB facts) + nli_hypothesis (claim). `evidence` is NEVER an input except for the oracle row.
+
+  train       n=4,496  labels={'SUPPORTED': 2491, 'CONTRADICTED': 1623, 'NOT_SUPPORTED': 382}
+  validation  n=1,143  labels={'SUPPORTED': 640, 'CONTRADICTED': 376, 'NOT_SUPPORTED': 127}
+  test        n=2,072  labels={'SUPPORTED': 1188, 'CONTRADICTED': 614, 'NOT_SUPPORTED': 270}
+  cdst_test   n=1,621  labels={'CONTRADICTED': 1173, 'SUPPORTED': 448}
+
+==============================================================
+  MAIN RESULTS  —  macro-F1, [95% bootstrap CI over eval rows]
+  seeds: 42, 1, 7   bootstrap resamples: 400
+==============================================================
+  system                                                    test                     cdst_test
+  majority                                  0.2429 [0.237,0.248]          0.2165 [0.203,0.229]
+  tfidf-claim                               0.4998 [0.479,0.525]          0.5743 [0.548,0.598]
+  tfidf-premise+claim                       0.5921 [0.572,0.614]          0.7095 [0.686,0.733]
+  [oracle] tfidf-evidence(LEAKY)            1.0000 [1.000,1.000]          0.9938 [0.989,0.997]
+  nli-zeroshot                              0.5812 [0.560,0.603]          0.8115 [0.793,0.831]
+  guardx-fusion (ours)                      0.6891 [0.667,0.708]          0.9115 [0.899,0.922]
+
+  Read: the oracle row shows what leakage buys (~1.0). Every honest system
+  sits far below it — that gap is the contribution of this benchmark.
+  Seed std is omitted where it rounds to 0.000: LogisticRegression/lbfgs
+  is deterministic given the split, so the CI is the meaningful error bar.
+
+==============================================================
+  ABLATIONS / SLICES  — guardx-fusion
+==============================================================
+
+  --- test ---
+    overall: {'macro_f1': 0.6891, 'accuracy': 0.7732, 'n': 2072, 'classes': 3}
+    by hallucination type:
+      H4_WRONG_CLASS                     n=  333  macroF1=0.7824  acc=0.6426
+      H5_WRONG_MECHANISM                 n=  114  macroF1=0.5000  acc=0.3333
+      H6_WRONG_INDICATION                n=  119  macroF1=0.8040  acc=0.6723
+      H7_MIXED                           n=  145  macroF1=0.5724  acc=0.5655
+      S1_FACTUAL                         n= 1188  macroF1=0.9402  acc=0.8872
+      U1_UNSUPPORTED                     n=  173  macroF1=0.8730  acc=0.7746
+    by difficulty:
+      easy                               n= 1083  macroF1=0.9341  acc=0.8763
+      hard                               n=  614  macroF1=0.7482  acc=0.5977
+      medium                             n=  375  macroF1=0.8830  acc=0.7627
+    by entity type:
+      REAL                               n= 2072  macroF1=0.6891  acc=0.7732
+    by drug seen in train:
+      False                              n= 2010  macroF1=0.6914  acc=0.7746
+      True                               n=   62  macroF1=0.6126  acc=0.7258
+    LASA-only slice: {'macro_f1': 0.6096, 'accuracy': 0.7006, 'n': 167, 'classes': 3}
+    decidable-only slice (excl. 287 label-ambiguous claims): {'macro_f1': 0.7113, 'accuracy': 0.8241, 'n': 1785, 'classes': 3}
+    calibration ECE (10-bin): 0.0254
+
+               precision    recall  f1-score   support
+
+    SUPPORTED     0.9643    0.8872    0.9242      1188
+ CONTRADICTED     0.7140    0.5977    0.6507       614
+NOT_SUPPORTED     0.3892    0.6704    0.4925       270
+
+     accuracy                         0.7732      2072
+    macro avg     0.6892    0.7184    0.6891      2072
+ weighted avg     0.8152    0.7732    0.7869      2072
+
+
+  --- cdst_test ---
+    overall: {'macro_f1': 0.9115, 'accuracy': 0.8125, 'n': 1621, 'classes': 2}
+    by hallucination type:
+      H1_FICTITIOUS_DRUG                 n=  500  macroF1=1.0000  acc=1.0000
+      H2_NEAR_REAL_DRUG                  n=  150  macroF1=0.9967  acc=0.9933
+      H3_LASA_CONFUSABLE                 n=   73  macroF1=0.6355  acc=0.4658
+      H4_WRONG_CLASS                     n=  150  macroF1=0.8462  acc=0.7333
+      H5_WRONG_MECHANISM                 n=  150  macroF1=0.2143  acc=0.1200
+      H6_WRONG_INDICATION                n=  150  macroF1=0.5577  acc=0.3867
+      S1_FACTUAL                         n=  448  macroF1=1.0000  acc=1.0000
+    by difficulty:
+      adversarial                        n=  150  macroF1=0.9967  acc=0.9933
+      easy                               n=  448  macroF1=1.0000  acc=1.0000
+      hard                               n=  977  macroF1=0.8397  acc=0.7236
+      medium                             n=   46  macroF1=0.4407  acc=0.2826
+    by entity type:
+      FICTITIOUS                         n=  500  macroF1=1.0000  acc=1.0000
+      LASA_CONFUSABLE                    n=   73  macroF1=0.6355  acc=0.4658
+      NEAR_REAL                          n=  150  macroF1=0.9967  acc=0.9933
+      REAL                               n=  898  macroF1=0.7891  acc=0.7060
+    by drug seen in train:
+      False                              n= 1014  macroF1=0.9481  acc=0.8905
+      True                               n=  607  macroF1=0.7859  acc=0.6820
+    LASA-only slice: {'macro_f1': 0.9967, 'accuracy': 0.9933, 'n': 150, 'classes': 1}
+    decidable-only slice (excl. 0 label-ambiguous claims): {'macro_f1': 0.9115, 'accuracy': 0.8125, 'n': 1621, 'classes': 2}
+    calibration ECE (10-bin): 0.0694
+
+               precision    recall  f1-score   support
+
+    SUPPORTED     0.9451    1.0000    0.9718       448
+ CONTRADICTED     1.0000    0.7408    0.8511      1173
+NOT_SUPPORTED     0.0000    0.0000    0.0000         0
+
+     accuracy                         0.8125      1621
+    macro avg     0.6484    0.5803    0.6076      1621
+ weighted avg     0.9848    0.8125    0.8845      1621

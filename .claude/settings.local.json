@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(PYTHONIOENCODING=utf-8 python -c ' *)",
+      "Bash(PYTHONIOENCODING=utf-8 python 11_build_honest_dataset.py)",
+      "Bash(python -c ' *)",
+      "Bash(PYTHONIOENCODING=utf-8 python 10_build_kb.py)",
+      "Bash(tasklist)",
+      "Bash(PYTHONIOENCODING=utf-8 python -)",
+      "Bash(PYTHONIOENCODING=utf-8 python 09_run_benchmark.py --seeds 42 1 7)",
+      "Bash(echo \"EXIT=$?\")",
+      "Read(//tmp/**)",
+      "Bash(grep -n '10\\\\.9\\\\\\\\%\\\\|\\\\$1{,}095\\\\$\\\\|\\\\$14\\\\$\\\\|0\\\\.85\\\\|\\\\$713\\\\$\\\\|1\\\\.0000\\\\|0\\\\.665' paper/main.tex)"
+    ]
+  }
+}

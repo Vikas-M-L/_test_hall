@@ -1,0 +1,82 @@
+PharmaConfuse — LEAKAGE AUDIT (Table 1 source)
+train=5,214  test=2,072  cdst_test=1,629
+
+============================================================
+  0. LABEL DISTRIBUTIONS
+============================================================
+
+  train      {'SUPPORTED': 2606, 'CONTRADICTED': 2022, 'NOT_SUPPORTED': 586}
+  TEST       {'SUPPORTED': 1188, 'CONTRADICTED': 614, 'NOT_SUPPORTED': 270}
+  CDST_TEST  {'CONTRADICTED': 1181, 'SUPPORTED': 448}
+
+============================================================
+  1. SHORTCUT CLASSIFIERS  (TF-IDF + LogReg)
+============================================================
+
+  3-CLASS (SUPPORTED / CONTRADICTED / NOT_SUPPORTED):
+  [evidence-only 3c      ] TEST        macro-F1=1.0000   acc=1.0000   (n=2,072)
+  [evidence-only 3c      ] CDST_TEST   macro-F1=0.9886   acc=0.9908   (n=1,629)
+  [claim-only 3c         ] TEST        macro-F1=0.6649   acc=0.6501   (n=2,072)
+  [claim-only 3c         ] CDST_TEST   macro-F1=0.5869   acc=0.6083   (n=1,629)
+
+  BINARY (SUPPORTED / CONTRADICTED, as 03_train_classifier.py):
+  [evidence-only bin     ] TEST        macro-F1=0.9994   acc=0.9994   (n=1,802)
+  [evidence-only bin     ] CDST_TEST   macro-F1=0.9885   acc=0.9908   (n=1,629)
+  [claim-only bin        ] TEST        macro-F1=0.6482   acc=0.6815   (n=1,802)
+  [claim-only bin        ] CDST_TEST   macro-F1=0.5849   acc=0.5985   (n=1,629)
+
+  REFERENCE — leaky setup actually used by the repo (claim [SEP] evidence):
+  [claim+evidence 3c     ] TEST        macro-F1=1.0000   acc=1.0000   (n=2,072)
+  [claim+evidence 3c     ] CDST_TEST   macro-F1=0.9977   acc=0.9982   (n=1,629)
+
+  >> Interpretation: evidence-only >> claim-only, and evidence-only ~ claim+evidence.
+     The evidence string carries the label; the claim text does not (except templated synth claims).
+
+============================================================
+  2. EVIDENCE TEMPLATE -> LABEL  (all splits combined)
+============================================================
+
+  template                                           SUPPORTED   CONTRADICTED  NOT_SUPPORTED
+  Claim matches ground truth                              2154              0              0
+  No ground truth                                            0              0            518
+  does not clearly match or contradict                       0              0            338
+  No drug named                                              0           1100              0
+  LASA confusion:                                            0            132              0
+  Claim used                                                 0            450              0
+
+  Rows whose evidence matches >=1 template: 4,692 / 8,915 (52.6%)
+
+============================================================
+  3. evidence_source x claim_label
+============================================================
+
+  --- train ---
+claim_label                         CONTRADICTED  NOT_SUPPORTED  SUPPORTED
+evidence_source                                                           
+Ground truth                                 227              0        239
+Ground truth (verified_drug_facts)          1294            586       2367
+Synthetic (generated)                        501              0          0
+
+  --- TEST ---
+claim_label                         CONTRADICTED  NOT_SUPPORTED  SUPPORTED
+evidence_source                                                           
+Ground truth                                 111              0        105
+Ground truth (verified_drug_facts)           503            270       1083
+
+  --- CDST_TEST ---
+claim_label                         CONTRADICTED  SUPPORTED
+evidence_source                                            
+Ground truth (verified_drug_facts)           450        448
+Ground truth + ISMP LASA list                 81          0
+RxNorm                                       150          0
+RxNorm/DrugBank                              500          0
+
+
+============================================================
+  4. CLAIM-TEXT CONCENTRATION PER LABEL (train)
+============================================================
+
+  (few distinct claim strings covering a large fraction => templated/leaky claim structure)
+  CONTRADICTED   n=2,022  distinct=1,638  top-1 share=0.091  top-10 share=0.195
+  NOT_SUPPORTED  n=  586  distinct=  392  top-1 share=0.128  top-10 share=0.348
+  SUPPORTED      n=2,606  distinct=2,156  top-1 share=0.011  top-10 share=0.035

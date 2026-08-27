@@ -1,0 +1,38 @@
+# Exact versions this project was developed and verified against (Windows 11,
+# Python 3.11.7). Lower bounds are given where a range is genuinely safe; pins
+# are given where the version was actually exercised, so a reviewer can
+# reproduce the reported numbers rather than approximate them.
+
+# --- core ---
+pandas==3.0.2
+numpy==1.26.4
+scikit-learn==1.6.1
+joblib==1.5.3
+
+# --- NLI verifier (cross-encoder/nli-deberta-v3-base) ---
+torch==2.11.0
+transformers==5.5.0
+sentencepiece==0.2.1          # required by the DeBERTa-v3 tokenizer
+
+# --- drug-name matching -------------------------------------------------------
+# rapidfuzz supplies Jaro-Winkler / Levenshtein and is numerically identical to
+# jellyfish for these metrics but ~50x faster over the 8k-name vocabulary.
+# jellyfish is still required for Metaphone (phonetic codes).
+rapidfuzz==3.14.5
+jellyfish==1.2.1
+
+# --- knowledge-base build (RxNorm download) ---
+requests==2.34.2
+tqdm==4.67.3
+
+# --- app ---
+streamlit==1.56.0
+
+# --- paper assets ---
+matplotlib==3.10.8
+
+# --- tests ---
+pytest==9.0.3
+
+# --- optional: fine-tuning baselines in Colab (not needed for the benchmark) ---
+# datasets>=2.16

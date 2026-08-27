@@ -1,0 +1,155 @@
+{
+  "splits": {
+    "train": {
+      "n": 5214,
+      "labels": {
+        "SUPPORTED": 2606,
+        "CONTRADICTED": 2022,
+        "NOT_SUPPORTED": 586
+      }
+    },
+    "TEST": {
+      "n": 2072,
+      "labels": {
+        "SUPPORTED": 1188,
+        "CONTRADICTED": 614,
+        "NOT_SUPPORTED": 270
+      }
+    },
+    "CDST_TEST": {
+      "n": 1629,
+      "labels": {
+        "CONTRADICTED": 1181,
+        "SUPPORTED": 448
+      }
+    }
+  },
+  "shortcut": [
+    {
+      "probe": "evidence-only 3c",
+      "split": "TEST",
+      "n": 2072,
+      "macro_f1": 1.0,
+      "accuracy": 1.0
+    },
+    {
+      "probe": "evidence-only 3c",
+      "split": "CDST_TEST",
+      "n": 1629,
+      "macro_f1": 0.9886,
+      "accuracy": 0.9908
+    },
+    {
+      "probe": "claim-only 3c",
+      "split": "TEST",
+      "n": 2072,
+      "macro_f1": 0.6649,
+      "accuracy": 0.6501
+    },
+    {
+      "probe": "claim-only 3c",
+      "split": "CDST_TEST",
+      "n": 1629,
+      "macro_f1": 0.5869,
+      "accuracy": 0.6083
+    },
+    {
+      "probe": "evidence-only bin",
+      "split": "TEST",
+      "n": 1802,
+      "macro_f1": 0.9994,
+      "accuracy": 0.9994
+    },
+    {
+      "probe": "evidence-only bin",
+      "split": "CDST_TEST",
+      "n": 1629,
+      "macro_f1": 0.9885,
+      "accuracy": 0.9908
+    },
+    {
+      "probe": "claim-only bin",
+      "split": "TEST",
+      "n": 1802,
+      "macro_f1": 0.6482,
+      "accuracy": 0.6815
+    },
+    {
+      "probe": "claim-only bin",
+      "split": "CDST_TEST",
+      "n": 1629,
+      "macro_f1": 0.5849,
+      "accuracy": 0.5985
+    },
+    {
+      "probe": "claim+evidence 3c",
+      "split": "TEST",
+      "n": 2072,
+      "macro_f1": 1.0,
+      "accuracy": 1.0
+    },
+    {
+      "probe": "claim+evidence 3c",
+      "split": "CDST_TEST",
+      "n": 1629,
+      "macro_f1": 0.9977,
+      "accuracy": 0.9982
+    }
+  ],
+  "templates": {
+    "Claim matches ground truth": {
+      "SUPPORTED": 2154,
+      "CONTRADICTED": 0,
+      "NOT_SUPPORTED": 0
+    },
+    "No ground truth": {
+      "SUPPORTED": 0,
+      "CONTRADICTED": 0,
+      "NOT_SUPPORTED": 518
+    },
+    "does not clearly match or contradict": {
+      "SUPPORTED": 0,
+      "CONTRADICTED": 0,
+      "NOT_SUPPORTED": 338
+    },
+    "No drug named": {
+      "SUPPORTED": 0,
+      "CONTRADICTED": 1100,
+      "NOT_SUPPORTED": 0
+    },
+    "LASA confusion:": {
+      "SUPPORTED": 0,
+      "CONTRADICTED": 132,
+      "NOT_SUPPORTED": 0
+    },
+    "Claim used": {
+      "SUPPORTED": 0,
+      "CONTRADICTED": 450,
+      "NOT_SUPPORTED": 0
+    }
+  },
+  "claim_concentration": {
+    "CONTRADICTED": {
+      "n": 2022,
+      "distinct": 1638,
+      "top1_share": 0.0905,
+      "top10_share": 0.1949
+    },
+    "NOT_SUPPORTED": {
+      "n": 586,
+      "distinct": 392,
+      "top1_share": 0.128,
+      "top10_share": 0.3481
+    },
+    "SUPPORTED": {
+      "n": 2606,
+      "distinct": 2156,
+      "top1_share": 0.0107,
+      "top10_share": 0.0345
+    }
+  },
+  "template_coverage": {
+    "matched": 4692,
+    "total": 8915
+  }
+}

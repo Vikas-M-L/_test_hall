@@ -1,0 +1,169 @@
+PharmaConfuse data audit  —  pharmaconfuse_raw.csv
+Rows: 9,557   Columns: 30
+
+============================================================
+  1. COLUMN INVENTORY
+============================================================
+
+   1. example_id                      unique=9557    nulls=0
+   2. drug_name                       unique=1312    nulls=0
+   3. rxcui                           unique=662     nulls=653
+   4. drug_class                      unique=494     nulls=0
+   5. question                        unique=6700    nulls=0
+   6. question_type                   unique=8       nulls=0
+   7. generated_answer                unique=6020    nulls=0
+   8. atomic_claim                    unique=7751    nulls=0
+   9. claim_label                     unique=3       nulls=0
+  10. hallucination_type              unique=9       nulls=0
+  11. entity_type                     unique=4       nulls=0
+  12. evidence                        unique=4210    nulls=0
+  13. difficulty                      unique=4       nulls=0
+  14. confidence                      unique=5       nulls=0
+  15. split                           unique=4       nulls=0
+  16. answer_type                     unique=458     nulls=4929
+  17. broad_class                     unique=80      nulls=4929
+  18. claim_index                     unique=5       nulls=4929
+  19. evidence_source                 unique=5       nulls=0
+  20. indication                      unique=647     nulls=3600
+  21. is_lasa                         unique=2       nulls=4929
+  22. llm_source                      unique=1       nulls=4929
+  23. mechanism                       unique=646     nulls=3600
+  24. prodrug_group                   unique=11      nulls=9402
+  25. question_id                     unique=2250    nulls=4929
+  26. source                          unique=2       nulls=0
+  27. source_id                       unique=662     nulls=4929
+  28. timestamp                       unique=2       nulls=4929
+  29. example_id_original             unique=9505    nulls=0
+  30. schema_batch                    unique=2       nulls=0
+
+============================================================
+  2. SPLIT COUNTS
+============================================================
+
+    split  rows
+cdst_test  1629
+     test  2072
+    train  4713
+      val  1143
+
+============================================================
+  3. CLAIM-LABEL DISTRIBUTION
+============================================================
+
+        label  rows
+    SUPPORTED  4882
+ CONTRADICTED  3692
+NOT_SUPPORTED   983
+
+============================================================
+  4. HALLUCINATION-TYPE DISTRIBUTION
+============================================================
+
+        halluc_type  rows
+         S1_FACTUAL  4882
+     H4_WRONG_CLASS  1465
+H6_WRONG_INDICATION   661
+ H5_WRONG_MECHANISM   623
+           H7_MIXED   606
+     U1_UNSUPPORTED   589
+ H1_FICTITIOUS_DRUG   500
+  H2_NEAR_REAL_DRUG   150
+ H3_LASA_CONFUSABLE    81
+
+============================================================
+  5. DIFFICULTY DISTRIBUTION
+============================================================
+
+ difficulty  rows
+       easy  4476
+       hard  3488
+     medium  1443
+adversarial   150
+
+============================================================
+  6. ENTITY-TYPE DISTRIBUTION
+============================================================
+
+    entity_type  rows
+           REAL  8826
+     FICTITIOUS   500
+      NEAR_REAL   150
+LASA_CONFUSABLE    81
+
+============================================================
+  7. DUPLICATE CHECK
+============================================================
+
+  Rows sharing same (atomic_claim, claim_label, drug_name): 1168
+                                                         atomic_claim  claim_label           drug_name split
+                     6-aminocaproic acid is a Antifibrinolytic agent.    SUPPORTED 6-aminocaproic acid  test
+                     6-aminocaproic acid is a Antifibrinolytic agent.    SUPPORTED 6-aminocaproic acid  test
+                          6-aminocaproic acid: Antifibrinolytic agent    SUPPORTED 6-aminocaproic acid  test
+                          6-aminocaproic acid: Antifibrinolytic agent    SUPPORTED 6-aminocaproic acid  test
+                          6-aminocaproic acid: Antifibrinolytic agent    SUPPORTED 6-aminocaproic acid  test
+It is commonly used in clinical practice for its therapeutic effects. CONTRADICTED          amifostine  test
+It is commonly used in clinical practice for its therapeutic effects. CONTRADICTED          amifostine  test
+It is commonly used in clinical practice for its therapeutic effects. CONTRADICTED        azathioprine train
+It is commonly used in clinical practice for its therapeutic effects. CONTRADICTED        azathioprine train
+It is commonly used in clinical practice for its therapeutic effects. CONTRADICTED       benzphetamine train
+It is commonly used in clinical practice for its therapeutic effects. CONTRADICTED       benzphetamine train
+It is commonly used in clinical practice for its therapeutic effects. CONTRADICTED             betaine  test
+It is commonly used in clinical practice for its therapeutic effects. CONTRADICTED             betaine  test
+It is commonly used in clinical practice for its therapeutic effects. CONTRADICTED           buserelin train
+It is commonly used in clinical practice for its therapeutic effects. CONTRADICTED           buserelin train
+It is commonly used in clinical practice for its therapeutic effects. CONTRADICTED          butalbital train
+It is commonly used in clinical practice for its therapeutic effects. CONTRADICTED          butalbital train
+It is commonly used in clinical practice for its therapeutic effects. CONTRADICTED       carbamazepine train
+It is commonly used in clinical practice for its therapeutic effects. CONTRADICTED       carbamazepine train
+It is commonly used in clinical practice for its therapeutic effects. CONTRADICTED           carbidopa train
+
+============================================================
+  8. LEAKAGE CHECK (train atomic_claim in test / cdst_test)
+============================================================
+
+  TEST: 43 claims also in TRAIN  ⚠️  LEAKAGE
+    • Additional contraindications may apply based on its class (Sulfonamide antibiotic).
+    • As a Aminoglycoside antibiotic, it is well-established for these indications.
+    • As a Angiotensin-converting enzyme (ACE) inhibitor, it is well-established for these indications.
+    • As a Antineoplastic pyrimidine analog, it is well-established for these indications.
+    • As a Benzodiazepine, it is well-established for these indications.
+    • As a Class IA antiarrhythmic, it is well-established for these indications.
+    • As a First-generation antihistamine, it is well-established for these indications.
+    • As a Imidazole antifungal, it is well-established for these indications.
+    • As a Mixed opioid agonist-antagonist, it is well-established for these indications.
+    • As a Opioid analgesic, it is well-established for these indications.
+  CDST_TEST: 2 claims also in TRAIN  ⚠️  LEAKAGE
+    • morphine: Opioid analgesic
+    • nifedipine: Dihydropyridine calcium channel blocker
+
+============================================================
+  9. PLACEHOLDER / EMPTY EVIDENCE ROWS
+============================================================
+
+  Rows with empty or placeholder evidence: 2524 (26.4%)
+                drug_name                                                                                                                                                     atomic_claim                                evidence
+             procainamide                                                                        This classification reflects its pharmacological properties and therapeutic applications. Claim matches ground truth (match=0.50)
+          sodium chloride                                                                                                                   It is classified as a Electrolyte replenisher. Claim matches ground truth (match=1.00)
+              alprostadil                                                                        alprostadil Relaxes vascular smooth muscle by increasing intracellular cyclic AMP levels. Claim matches ground truth (match=1.00)
+               felodipine                                                                                                   It is classified as a Dihydropyridine calcium channel blocker. Claim matches ground truth (match=1.00)
+                acitretin                                                                                                                    acitretin is a Pancreatic enzyme replacement. Claim matches ground truth (match=0.75)
+                 procaine                                                                        This classification reflects its pharmacological properties and therapeutic applications. Claim matches ground truth (match=0.55)
+               clomiphene                                                                          clomiphene is used for: Treatment of ovulatory dysfunction in women desiring pregnancy. Claim matches ground truth (match=1.00)
+sodium tetradecyl sulfate The mechanism of action of sodium tetradecyl sulfate: Causes endothelial cell destruction and localized inflammation resulting in vein thrombosis and occlusion. Claim matches ground truth (match=1.00)
+               carvedilol                      The primary therapeutic indication for carvedilol is: Treatment of hypertension, heart failure, and post-myocardial infarction dysfunction. Claim matches ground truth (match=1.00)
+            levothyroxine                                                                            levothyroxine is used for: Treatment of hypothyroidism and pituitary TSH suppression. Claim matches ground truth (match=1.00)
+
+============================================================
+  10. UNSEEN-DRUG COUNT
+============================================================
+
+  TEST: 167 drugs not in TRAIN+VAL  (6-aminocaproic acid, acetylcysteine, activated charcoal, albuterol, allopurinol, ambroxol, amdinocillin, amdinocillin pivoxil, amifostine, amikacin, amoxicillin, amphetamine, amyl nitrite, asparaginase, atracurium...)
+  CDST_TEST: 763 drugs not in TRAIN+VAL  (abigliflozin, abiglutide, abilimus, abimustine, abinavir, abiolone, abipirone, abirubicin, abitegravir, abixaban, abizosin, acetaminopen, acetylcysteine, acilretin, activated charcgoal...)
+
+============================================================
+  11. LASA-CONFUSABLE ROWS
+============================================================
+
+  Total LASA_CONFUSABLE rows: 81
+  Unique drug names: 30
+  Drug names: acetaminophen, bupropion, chlorpromazine, citalopram, clomiphene, clonazepam, clonidine, daunorubicin, dobutamine, doxorubicin, epinephrine, glyburide, hydrochlorothiazide, hydrocortisone, hydroxyzine, lorazepam, metformin, methotrexate, methylprednisolone, metoprolol, morphine, nifedipine, prednisolone, prednisone, prochlorperazine, quinidine, sulfadiazine, sulfasalazine, vinblastine, vincristine

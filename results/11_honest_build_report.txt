@@ -1,0 +1,42 @@
+HONEST DATASET BUILD — cleaning report
+============================================
+  train       input rows: 5,214
+  validation  input rows: 1,143
+  test        input rows: 2,072
+  cdst_test   input rows: 1,629
+
+A7  claim strings carrying >1 label: 14 (affecting 1,095/10,058 rows, 10.9%)
+    flagged as claim_label_ambiguous — kept, but reported as a
+    separate slice; they bound the achievable score from above.
+
+A4  LASA class-collision removal (mislabeled CONTRADICTED):
+    train       removed 5 collision rows
+    validation  removed 0 collision rows
+    test        removed 0 collision rows
+    cdst_test   removed 8 collision rows
+A4  train       set is_lasa=True on 150 NEAR_REAL rows
+A4  cdst_test   set is_lasa=True on 150 NEAR_REAL rows
+
+A3  train rows whose claim appears in an eval split: 713 -> dropped
+    validation  drug_seen_in_train: 12/1143 (1%)
+    test        drug_seen_in_train: 62/2072 (3%)
+    cdst_test   drug_seen_in_train: 607/1621 (37%)
+
+A2  honest NLI premise built from KB (drops leaky `evidence` from inputs)
+    nli_hypothesis = atomic_claim with leading anaphora resolved to the
+    subject drug (a bare-pronoun hypothesis is un-judgeable by NLI).
+    train       anaphora resolved in 443/4496 claims (10%)
+    validation  anaphora resolved in 245/1143 claims (21%)
+    test        anaphora resolved in 473/2072 claims (23%)
+    cdst_test   anaphora resolved in 3/1621 claims (0%)
+
+A6  writing honest splits to data/honest/ :
+    train       -> train.csv        rows=4,496  sha256=433fda10c4d64c74…
+    validation  -> validation.csv   rows=1,143  sha256=cbef93ac7d51b85d…
+    test        -> test.csv         rows=2,072  sha256=1d9fe521af5cc86a…
+    cdst_test   -> cdst_test.csv    rows=1,621  sha256=52021e8291494192…
+
+INPUT_COLUMNS (allow-list, A5): ['nli_premise', 'nli_hypothesis', 'question']
+columns written: ['nli_premise', 'nli_hypothesis', 'question', 'claim_label', 'hallucination_type', 'entity_type', 'difficulty', 'drug_name', 'is_lasa', 'example_id', 'drug_seen_in_train', 'claim_label_ambiguous', 'quality_flag', 'atomic_claim', 'evidence']
+
+NOTE: `evidence` is written for the leakage audit ONLY; it is NOT in INPUT_COLUMNS.

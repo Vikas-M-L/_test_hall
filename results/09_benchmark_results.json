@@ -1,0 +1,552 @@
+{
+  "main": {
+    "majority": {
+      "test": [
+        {
+          "macro_f1": 0.2429,
+          "accuracy": 0.5734,
+          "n": 2072,
+          "classes": 3,
+          "ci95": [
+            0.237,
+            0.2478
+          ]
+        }
+      ],
+      "cdst_test": [
+        {
+          "macro_f1": 0.2165,
+          "accuracy": 0.2764,
+          "n": 1621,
+          "classes": 2,
+          "ci95": [
+            0.2034,
+            0.2285
+          ]
+        }
+      ]
+    },
+    "tfidf-claim": {
+      "test": [
+        {
+          "macro_f1": 0.4998,
+          "accuracy": 0.4725,
+          "n": 2072,
+          "classes": 3,
+          "ci95": [
+            0.4794,
+            0.5255
+          ]
+        },
+        {
+          "macro_f1": 0.4998,
+          "accuracy": 0.4725,
+          "n": 2072,
+          "classes": 3
+        },
+        {
+          "macro_f1": 0.4998,
+          "accuracy": 0.4725,
+          "n": 2072,
+          "classes": 3
+        }
+      ],
+      "cdst_test": [
+        {
+          "macro_f1": 0.5743,
+          "accuracy": 0.6095,
+          "n": 1621,
+          "classes": 2,
+          "ci95": [
+            0.5485,
+            0.5984
+          ]
+        },
+        {
+          "macro_f1": 0.5743,
+          "accuracy": 0.6095,
+          "n": 1621,
+          "classes": 2
+        },
+        {
+          "macro_f1": 0.5743,
+          "accuracy": 0.6095,
+          "n": 1621,
+          "classes": 2
+        }
+      ]
+    },
+    "tfidf-premise+claim": {
+      "test": [
+        {
+          "macro_f1": 0.5921,
+          "accuracy": 0.5792,
+          "n": 2072,
+          "classes": 3,
+          "ci95": [
+            0.5717,
+            0.6138
+          ]
+        },
+        {
+          "macro_f1": 0.5921,
+          "accuracy": 0.5792,
+          "n": 2072,
+          "classes": 3
+        },
+        {
+          "macro_f1": 0.5921,
+          "accuracy": 0.5792,
+          "n": 2072,
+          "classes": 3
+        }
+      ],
+      "cdst_test": [
+        {
+          "macro_f1": 0.7095,
+          "accuracy": 0.7434,
+          "n": 1621,
+          "classes": 2,
+          "ci95": [
+            0.6865,
+            0.7333
+          ]
+        },
+        {
+          "macro_f1": 0.7095,
+          "accuracy": 0.7434,
+          "n": 1621,
+          "classes": 2
+        },
+        {
+          "macro_f1": 0.7095,
+          "accuracy": 0.7434,
+          "n": 1621,
+          "classes": 2
+        }
+      ]
+    },
+    "[oracle] tfidf-evidence(LEAKY)": {
+      "test": [
+        {
+          "macro_f1": 1.0,
+          "accuracy": 1.0,
+          "n": 2072,
+          "classes": 3,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        }
+      ],
+      "cdst_test": [
+        {
+          "macro_f1": 0.9938,
+          "accuracy": 0.9951,
+          "n": 1621,
+          "classes": 2,
+          "ci95": [
+            0.9889,
+            0.9971
+          ]
+        }
+      ]
+    },
+    "nli-zeroshot": {
+      "test": [
+        {
+          "macro_f1": 0.5812,
+          "accuracy": 0.6694,
+          "n": 2072,
+          "classes": 3,
+          "ci95": [
+            0.5604,
+            0.6033
+          ]
+        }
+      ],
+      "cdst_test": [
+        {
+          "macro_f1": 0.8115,
+          "accuracy": 0.739,
+          "n": 1621,
+          "classes": 2,
+          "ci95": [
+            0.7933,
+            0.8311
+          ]
+        }
+      ]
+    },
+    "guardx-fusion (ours)": {
+      "test": [
+        {
+          "macro_f1": 0.6891,
+          "accuracy": 0.7732,
+          "n": 2072,
+          "classes": 3,
+          "ci95": [
+            0.6671,
+            0.7083
+          ]
+        },
+        {
+          "macro_f1": 0.6891,
+          "accuracy": 0.7732,
+          "n": 2072,
+          "classes": 3
+        },
+        {
+          "macro_f1": 0.6891,
+          "accuracy": 0.7732,
+          "n": 2072,
+          "classes": 3
+        }
+      ],
+      "cdst_test": [
+        {
+          "macro_f1": 0.9115,
+          "accuracy": 0.8125,
+          "n": 1621,
+          "classes": 2,
+          "ci95": [
+            0.8994,
+            0.9222
+          ]
+        },
+        {
+          "macro_f1": 0.9115,
+          "accuracy": 0.8125,
+          "n": 1621,
+          "classes": 2
+        },
+        {
+          "macro_f1": 0.9115,
+          "accuracy": 0.8125,
+          "n": 1621,
+          "classes": 2
+        }
+      ]
+    }
+  },
+  "slices": {
+    "test": {
+      "overall": {
+        "macro_f1": 0.6891,
+        "accuracy": 0.7732,
+        "n": 2072,
+        "classes": 3
+      },
+      "hallucination_type": [
+        {
+          "macro_f1": 0.7824,
+          "accuracy": 0.6426,
+          "n": 333,
+          "classes": 1,
+          "group": "H4_WRONG_CLASS"
+        },
+        {
+          "macro_f1": 0.5,
+          "accuracy": 0.3333,
+          "n": 114,
+          "classes": 1,
+          "group": "H5_WRONG_MECHANISM"
+        },
+        {
+          "macro_f1": 0.804,
+          "accuracy": 0.6723,
+          "n": 119,
+          "classes": 1,
+          "group": "H6_WRONG_INDICATION"
+        },
+        {
+          "macro_f1": 0.5724,
+          "accuracy": 0.5655,
+          "n": 145,
+          "classes": 2,
+          "group": "H7_MIXED"
+        },
+        {
+          "macro_f1": 0.9402,
+          "accuracy": 0.8872,
+          "n": 1188,
+          "classes": 1,
+          "group": "S1_FACTUAL"
+        },
+        {
+          "macro_f1": 0.873,
+          "accuracy": 0.7746,
+          "n": 173,
+          "classes": 1,
+          "group": "U1_UNSUPPORTED"
+        }
+      ],
+      "difficulty": [
+        {
+          "macro_f1": 0.9341,
+          "accuracy": 0.8763,
+          "n": 1083,
+          "classes": 1,
+          "group": "easy"
+        },
+        {
+          "macro_f1": 0.7482,
+          "accuracy": 0.5977,
+          "n": 614,
+          "classes": 1,
+          "group": "hard"
+        },
+        {
+          "macro_f1": 0.883,
+          "accuracy": 0.7627,
+          "n": 375,
+          "classes": 2,
+          "group": "medium"
+        }
+      ],
+      "entity_type": [
+        {
+          "macro_f1": 0.6891,
+          "accuracy": 0.7732,
+          "n": 2072,
+          "classes": 3,
+          "group": "REAL"
+        }
+      ],
+      "drug_seen_in_train": [
+        {
+          "macro_f1": 0.6914,
+          "accuracy": 0.7746,
+          "n": 2010,
+          "classes": 3,
+          "group": "False"
+        },
+        {
+          "macro_f1": 0.6126,
+          "accuracy": 0.7258,
+          "n": 62,
+          "classes": 3,
+          "group": "True"
+        }
+      ],
+      "lasa_only": {
+        "macro_f1": 0.6096,
+        "accuracy": 0.7006,
+        "n": 167,
+        "classes": 3
+      },
+      "decidable_only": {
+        "macro_f1": 0.7113,
+        "accuracy": 0.8241,
+        "n": 1785,
+        "classes": 3
+      },
+      "n_ambiguous": 287,
+      "ece_10bin": 0.0254,
+      "per_class": {
+        "SUPPORTED": {
+          "precision": 0.9643183897529735,
+          "recall": 0.8872053872053872,
+          "f1-score": 0.9241560718982902,
+          "support": 1188.0
+        },
+        "CONTRADICTED": {
+          "precision": 0.7140077821011673,
+          "recall": 0.5977198697068404,
+          "f1-score": 0.650709219858156,
+          "support": 614.0
+        },
+        "NOT_SUPPORTED": {
+          "precision": 0.38924731182795697,
+          "recall": 0.6703703703703704,
+          "f1-score": 0.4925170068027211,
+          "support": 270.0
+        }
+      }
+    },
+    "cdst_test": {
+      "overall": {
+        "macro_f1": 0.9115,
+        "accuracy": 0.8125,
+        "n": 1621,
+        "classes": 2
+      },
+      "hallucination_type": [
+        {
+          "macro_f1": 1.0,
+          "accuracy": 1.0,
+          "n": 500,
+          "classes": 1,
+          "group": "H1_FICTITIOUS_DRUG"
+        },
+        {
+          "macro_f1": 0.9967,
+          "accuracy": 0.9933,
+          "n": 150,
+          "classes": 1,
+          "group": "H2_NEAR_REAL_DRUG"
+        },
+        {
+          "macro_f1": 0.6355,
+          "accuracy": 0.4658,
+          "n": 73,
+          "classes": 1,
+          "group": "H3_LASA_CONFUSABLE"
+        },
+        {
+          "macro_f1": 0.8462,
+          "accuracy": 0.7333,
+          "n": 150,
+          "classes": 1,
+          "group": "H4_WRONG_CLASS"
+        },
+        {
+          "macro_f1": 0.2143,
+          "accuracy": 0.12,
+          "n": 150,
+          "classes": 1,
+          "group": "H5_WRONG_MECHANISM"
+        },
+        {
+          "macro_f1": 0.5577,
+          "accuracy": 0.3867,
+          "n": 150,
+          "classes": 1,
+          "group": "H6_WRONG_INDICATION"
+        },
+        {
+          "macro_f1": 1.0,
+          "accuracy": 1.0,
+          "n": 448,
+          "classes": 1,
+          "group": "S1_FACTUAL"
+        }
+      ],
+      "difficulty": [
+        {
+          "macro_f1": 0.9967,
+          "accuracy": 0.9933,
+          "n": 150,
+          "classes": 1,
+          "group": "adversarial"
+        },
+        {
+          "macro_f1": 1.0,
+          "accuracy": 1.0,
+          "n": 448,
+          "classes": 1,
+          "group": "easy"
+        },
+        {
+          "macro_f1": 0.8397,
+          "accuracy": 0.7236,
+          "n": 977,
+          "classes": 1,
+          "group": "hard"
+        },
+        {
+          "macro_f1": 0.4407,
+          "accuracy": 0.2826,
+          "n": 46,
+          "classes": 1,
+          "group": "medium"
+        }
+      ],
+      "entity_type": [
+        {
+          "macro_f1": 1.0,
+          "accuracy": 1.0,
+          "n": 500,
+          "classes": 1,
+          "group": "FICTITIOUS"
+        },
+        {
+          "macro_f1": 0.6355,
+          "accuracy": 0.4658,
+          "n": 73,
+          "classes": 1,
+          "group": "LASA_CONFUSABLE"
+        },
+        {
+          "macro_f1": 0.9967,
+          "accuracy": 0.9933,
+          "n": 150,
+          "classes": 1,
+          "group": "NEAR_REAL"
+        },
+        {
+          "macro_f1": 0.7891,
+          "accuracy": 0.706,
+          "n": 898,
+          "classes": 2,
+          "group": "REAL"
+        }
+      ],
+      "drug_seen_in_train": [
+        {
+          "macro_f1": 0.9481,
+          "accuracy": 0.8905,
+          "n": 1014,
+          "classes": 2,
+          "group": "False"
+        },
+        {
+          "macro_f1": 0.7859,
+          "accuracy": 0.682,
+          "n": 607,
+          "classes": 2,
+          "group": "True"
+        }
+      ],
+      "lasa_only": {
+        "macro_f1": 0.9967,
+        "accuracy": 0.9933,
+        "n": 150,
+        "classes": 1
+      },
+      "decidable_only": {
+        "macro_f1": 0.9115,
+        "accuracy": 0.8125,
+        "n": 1621,
+        "classes": 2
+      },
+      "n_ambiguous": 0,
+      "ece_10bin": 0.0694,
+      "per_class": {
+        "SUPPORTED": {
+          "precision": 0.9451476793248945,
+          "recall": 1.0,
+          "f1-score": 0.9718004338394793,
+          "support": 448.0
+        },
+        "CONTRADICTED": {
+          "precision": 1.0,
+          "recall": 0.7408354646206309,
+          "f1-score": 0.8511263467189031,
+          "support": 1173.0
+        },
+        "NOT_SUPPORTED": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        }
+      }
+    }
+  },
+  "extern": {},
+  "config": {
+    "seeds": [
+      42,
+      1,
+      7
+    ],
+    "bootstrap": 400,
+    "splits": {
+      "train": 4496,
+      "validation": 1143,
+      "test": 2072,
+      "cdst_test": 1621
+    }
+  }
+}

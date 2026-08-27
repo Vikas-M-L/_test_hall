@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Leakage-controlled benchmark. Every honest system sees only the KB premise, the claim, and the question --- never \texttt{evidence}.}
+\label{tab:main}
+\begin{tabular}{lcc}
+\toprule
+\textbf{System} & \textbf{test} & \textbf{cdst\_test} \\
+\midrule
+Majority class & 0.243\,\tiny[0.237,\,0.248] & 0.216\,\tiny[0.203,\,0.229] \\
+TF-IDF + LogReg \textsc{(claim only)} & 0.500\,\tiny[0.479,\,0.525] & 0.574\,\tiny[0.548,\,0.598] \\
+TF-IDF + LogReg \textsc{(kb premise + claim)} & 0.592\,\tiny[0.572,\,0.614] & 0.709\,\tiny[0.686,\,0.733] \\
+Zero-shot NLI \textsc{(deberta-v3 mnli)} & 0.581\,\tiny[0.560,\,0.603] & 0.811\,\tiny[0.793,\,0.831] \\
+\textbf{PharmaGuard-X fusion (ours)} & 0.689\,\tiny[0.667,\,0.708] & 0.911\,\tiny[0.899,\,0.922] \\
+\midrule
+\emph{Oracle: TF-IDF on leaky \texttt{evidence}} & 1.000\,\tiny[1.000,\,1.000] & 0.994\,\tiny[0.989,\,0.997] \\
+\bottomrule
+\end{tabular}
+\\[2pt]\parbox{\linewidth}{\footnotesize Macro-F1 with a 95\% percentile bootstrap confidence interval over 400 resamples of the evaluation rows. Trained systems are run with seeds 42, 1, 7; seed standard deviation is shown only where non-zero (logistic regression with lbfgs is deterministic given the split, so the bootstrap interval is the meaningful error bar). The oracle row is not a competing system: it reads the leaky \texttt{evidence} field and marks the ceiling that leakage manufactures.}
+\end{table}

@@ -1,0 +1,10 @@
+{
+  "split": "test",
+  "rows": 2072,
+  "sha256": "1d9fe521af5cc86aa932e1a0fad2262550cc96f49ab0803ce90bc31af2ba780b",
+  "input_columns": [
+    "nli_premise",
+    "nli_hypothesis",
+    "question"
+  ]
+}
